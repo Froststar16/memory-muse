@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Memory Muse ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FFB7C5;
+    --pink-light: #FFE4EC;
+    --yellow: #FFE97A;
+    --mint: #B8F0D8;
+    --lavender: #D4B8F0;
+    --peach: #FFD4B8;
+    --cream: #FFF9F0;
+    --brown: #5C3D2E;
+    --dark: #3D2B1F;
+    --white: #FFFDF9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 15% 20%, #FFE4EC 0%, transparent 35%),
+      radial-gradient(circle at 85% 10%, #E8D8FF 0%, transparent 30%),
+      radial-gradient(circle at 10% 80%, #D4F5E8 0%, transparent 30%),
+      radial-gradient(circle at 90% 85%, #FFE7C0 0%, transparent 30%);
+    background-attachment: fixed;
+  }
+
+  .doodle-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .doodle-bg span {
+    position: absolute; font-size: 1.5rem; opacity: 0.12; animation: floaty 6s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-12px) rotate(5deg); }
+  }
+
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .logo {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    color: #C05080;
+    text-shadow: 4px 4px 0 #FFB7C5, 6px 6px 0 #FFE4EC;
+    letter-spacing: 2px;
+    display: inline-block;
+    animation: wiggle 3s ease-in-out infinite;
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-1deg); }
+    50% { transform: rotate(1deg); }
+  }
+
+  .tagline {
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+    color: #906080;
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+
+  .sticker-row {
+    font-size: 1.6rem;
+    margin-top: 0.5rem;
+    letter-spacing: 4px;
+    animation: floaty 4s ease-in-out infinite;
+  }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 0 1rem 4rem; position: relative; z-index: 1; }
+
+  /* ─── Upload Zone ─── */
+  .upload-section {
+    margin: 0 auto 2rem;
+    max-width: 580px;
+  }
+
+  .upload-zone {
+    border: 3px dashed var(--pink);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    background: var(--white);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: #C05080;
+    background: var(--pink-light);
+    transform: scale(1.01);
+  }
+  .upload-zone input { display: none; }
+  .upload-icon { font-size: 3.5rem; display: block; margin-bottom: 0.5rem; animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .upload-zone h2 { font-family: 'Caveat', cursive; font-size: 1.8rem; color: #C05080; font-weight: 700; }
+  .upload-zone p { color: #906080; font-size: 0.9rem; margin-top: 0.25rem; }
+
+  .photo-count {
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    color: #906080;
+    text-align: center;
+    margin-top: 0.75rem;
+  }
+  .photo-count span { color: #C05080; font-weight: 700; font-size: 1.3rem; }
+
+  /* ─── Controls Bar ─── */
+  .controls {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid var(--pink-light);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .controls-group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .ctrl-label {
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #906080;
+    white-space: nowrap;
+  }
+
+  .filter-btn {
+    background: var(--cream);
+    border: 2px solid var(--pink-light);
+    border-radius: 50px;
+    padding: 0.35rem 0.9rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--brown);
+    white-space: nowrap;
+  }
+  .filter-btn:hover { background: var(--pink-light); border-color: var(--pink); }
+  .filter-btn.active { background: #C05080; border-color: #C05080; color: white; }
+
+  .layout-btn {
+    background: var(--cream);
+    border: 2px solid var(--lavender);
+    border-radius: 10px;
+    padding: 0.35rem 0.75rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .layout-btn.active { background: var(--lavender); border-color: #9060C0; }
+
+  .gen-btn {
+    background: linear-gradient(135deg, #C05080, #9060C0);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 0.6rem 1.5rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(192,80,128,0.35);
+  }
+  .gen-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(192,80,128,0.45); }
+  .gen-btn:active { transform: translateY(0); }
+  .gen-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .dl-btn {
+    background: linear-gradient(135deg, #40A080, #2080B0);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 0.6rem 1.5rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 3px 12px rgba(40,130,100,0.35);
+    display: none;
+  }
+  .dl-btn:hover { transform: translateY(-2px); }
+
+  /* ─── Album Grid ─── */
+  #album-area { display: none; }
+
+  .album-title-area {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .album-title-area input {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    color: #C05080;
+    text-align: center;
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    max-width: 500px;
+    border-bottom: 3px dashed var(--pink);
+    padding-bottom: 0.25rem;
+  }
+  .album-date {
+    font-family: 'Caveat', cursive;
+    color: #906080;
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+  }
+
+  /* Album wrapper for export */
+  #album-wrapper {
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 2rem;
+    border: 3px solid var(--pink-light);
+    box-shadow: 0 8px 40px rgba(192,80,128,0.1);
+  }
+
+  /* ─── Layout: Scrapbook ─── */
+  .grid-scrapbook {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* ─── Layout: Masonry-ish ─── */
+  .grid-masonry {
+    columns: 3;
+    column-gap: 1.2rem;
+  }
+  @media (max-width: 700px) { .grid-masonry { columns: 2; } }
+  .grid-masonry .photo-card { break-inside: avoid; margin-bottom: 1.2rem; }
+
+  /* ─── Layout: Film Strip ─── */
+  .grid-film {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  @media (max-width: 700px) { .grid-film { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ─── Photo Cards ─── */
+  .photo-card {
+    background: var(--white);
+    border-radius: 4px;
+    padding: 12px 12px 40px;
+    box-shadow: 3px 3px 10px rgba(100,50,70,0.12), -1px -1px 0 rgba(255,180,200,0.3);
+    position: relative;
+    transition: transform 0.2s;
+    cursor: pointer;
+  }
+  .photo-card:hover { z-index: 10; transform: scale(1.04) rotate(0deg) !important; }
+
+  .photo-card.tilt-l { transform: rotate(-2.5deg); }
+  .photo-card.tilt-r { transform: rotate(2deg); }
+  .photo-card.tilt-ll { transform: rotate(-4deg); }
+  .photo-card.tilt-rr { transform: rotate(3.5deg); }
+  .photo-card.tilt-n { transform: rotate(-0.5deg); }
+
+  /* Washi tape decoration */
+  .tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 20px;
+    width: 55px;
+    border-radius: 3px;
+    opacity: 0.8;
+    z-index: 2;
+  }
+  .tape-pink { background: repeating-linear-gradient(45deg, #FFB7C5 0, #FFB7C5 4px, #FFD4E3 4px, #FFD4E3 8px); }
+  .tape-yellow { background: repeating-linear-gradient(45deg, #FFE97A 0, #FFE97A 4px, #FFF5A0 4px, #FFF5A0 8px); }
+  .tape-mint { background: repeating-linear-gradient(45deg, #B8F0D8 0, #B8F0D8 4px, #D8FFEe 4px, #D8FFee 8px); }
+  .tape-lavender { background: repeating-linear-gradient(45deg, #D4B8F0 0, #D4B8F0 4px, #EAD8FF 4px, #EAD8FF 8px); }
+  .tape-peach { background: repeating-linear-gradient(45deg, #FFD4B8 0, #FFD4B8 4px, #FFE8D4 4px, #FFE8D4 8px); }
+
+  .photo-img-wrap {
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #f0e8e8;
+    position: relative;
+  }
+  .photo-img-wrap.landscape { aspect-ratio: 4/3; }
+  .photo-img-wrap.portrait { aspect-ratio: 3/4; }
+
+  .photo-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter 0.3s;
+  }
+
+  /* ─── CSS Filters ─── */
+  .f-none img {}
+  .f-vintage img { filter: sepia(60%) contrast(110%) brightness(95%) saturate(80%); }
+  .f-dreamy img { filter: brightness(110%) saturate(80%) hue-rotate(10deg) blur(0.3px); }
+  .f-lomo img { filter: saturate(150%) contrast(120%) brightness(90%); }
+  .f-faded img { filter: sepia(20%) brightness(115%) saturate(60%) contrast(90%); }
+  .f-mono img { filter: grayscale(100%) contrast(115%); }
+  .f-warm img { filter: sepia(30%) saturate(120%) brightness(105%) hue-rotate(-15deg); }
+  .f-cool img { filter: saturate(90%) hue-rotate(20deg) brightness(105%); }
+
+  /* Overlay effects */
+  .photo-img-wrap::after {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 2px;
+  }
+  .f-vintage .photo-img-wrap::after { opacity: 1; background: radial-gradient(ellipse at center, transparent 60%, rgba(80,40,10,0.25) 100%); }
+  .f-lomo .photo-img-wrap::after { opacity: 1; background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.35) 100%); }
+
+  /* Photo caption */
+  .photo-caption {
+    position: absolute;
+    bottom: 6px;
+    left: 0; right: 0;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .photo-caption input {
+    font-family: 'Caveat', cursive;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--brown);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    text-align: center;
+    cursor: text;
+  }
+  .photo-caption input::placeholder { color: #C8A0B0; font-style: italic; }
+
+  /* Sticker badges */
+  .sticker {
+    position: absolute;
+    font-size: 1.5rem;
+    z-index: 3;
+    cursor: move;
+    user-select: none;
+    line-height: 1;
+    filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.2));
+    transition: transform 0.1s;
+  }
+  .sticker:hover { transform: scale(1.3) !important; }
+
+  /* Remove button */
+  .remove-btn {
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 22px; height: 22px;
+    background: rgba(192,80,128,0.8);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .photo-card:hover .remove-btn { display: flex; }
+
+  /* ─── Sticker Picker ─── */
+  .sticker-picker {
+    background: var(--white);
+    border: 2px solid var(--lavender);
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .sticker-picker.open { display: block; }
+  .sticker-picker h3 { font-family: 'Caveat', cursive; font-size: 1.2rem; color: #7050A0; margin-bottom: 0.6rem; font-weight: 700; }
+  .sticker-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sticker-pick {
+    background: var(--cream);
+    border: 2px solid var(--lavender);
+    border-radius: 8px;
+    width: 40px; height: 40px;
+    font-size: 1.35rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .sticker-pick:hover { background: var(--lavender); transform: scale(1.15); }
+  .sticker-pick.selected { background: var(--lavender); border-color: #9060C0; box-shadow: 0 0 0 2px #C090E0; }
+
+  /* Sticker mode cursor hint */
+  .sticker-mode-hint {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: #7050A0;
+    text-align: center;
+    margin-top: 0.5rem;
+    display: none;
+  }
+  .sticker-mode-hint.visible { display: block; }
+
+  /* ─── Text Overlay Panel ─── */
+  .text-panel {
+    background: var(--white);
+    border: 2px solid var(--yellow);
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .text-panel.open { display: block; }
+  .text-panel h3 { font-family: 'Caveat', cursive; font-size: 1.2rem; color: #906000; margin-bottom: 0.6rem; font-weight: 700; }
+  .text-panel-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .text-input-box {
+    flex: 1;
+    min-width: 160px;
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    padding: 0.4rem 0.75rem;
+    border: 2px solid var(--yellow);
+    border-radius: 10px;
+    outline: none;
+    background: #FFFAE8;
+    color: var(--brown);
+  }
+  .color-pick-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .color-dot {
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: transform 0.1s;
+  }
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.selected { border-color: var(--dark); }
+  .add-text-btn {
+    background: #C09020; color: white; border: none; border-radius: 50px;
+    padding: 0.4rem 1rem; font-family: 'Nunito', sans-serif; font-size: 0.85rem;
+    font-weight: 800; cursor: pointer; transition: all 0.15s;
+  }
+  .add-text-btn:hover { background: #A07010; }
+
+  /* Floating text overlays on photos */
+  .photo-text {
+    position: absolute;
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: move;
+    user-select: none;
+    z-index: 4;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.3), -1px -1px 0 rgba(255,255,255,0.4);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* ─── Empty state ─── */
+  .empty-album {
+    text-align: center;
+    padding: 3rem 1rem;
+    display: none;
+  }
+  .empty-album.visible { display: block; }
+  .empty-album p { font-family: 'Caveat', cursive; font-size: 1.4rem; color: #B090A0; }
+
+  /* ─── Decorative dividers ─── */
+  .divider {
+    text-align: center;
+    font-size: 1.4rem;
+    margin: 1.5rem 0;
+    letter-spacing: 6px;
+    opacity: 0.5;
+  }
+
+  /* ─── Toast notification ─── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #C05080; color: white;
+    padding: 0.7rem 1.5rem;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 20px rgba(192,80,128,0.4);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 600px) {
+    .controls { gap: 0.75rem; }
+    .grid-scrapbook { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .grid-film { grid-template-columns: repeat(2, 1fr); }
+    .grid-masonry { columns: 2; }
+  }
+
+  /* Print / export styles */
+  @media print {
+    * { animation: none !important; transition: none !important; }
+    body {
+      background: white !important;
+      background-image: none !important;
+      margin: 0; padding: 0;
+    }
+    .doodle-bg, header, .upload-section, .controls,
+    .sticker-picker, .text-panel, .toast, .remove-btn { display: none !important; }
+    main { padding: 0 !important; max-width: 100% !important; }
+    #album-area { display: block !important; }
+    #album-wrapper {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 1rem !important;
+      background: white !important;
+    }
+    .album-title-area input { border-bottom: none !important; }
+    .photo-card { box-shadow: 2px 2px 6px rgba(0,0,0,0.1) !important; break-inside: avoid; }
+    .photo-caption input { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating background doodles -->
+<div class="doodle-bg" aria-hidden="true" id="bg-doodles"></div>
+
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="logo">🌸 Memory Muse</div>
+  <div class="tagline">your memories, but make them cute ✨</div>
+  <div class="sticker-row">🎀 🌷 📷 🌈 🎞️</div>
+</header>
+
+<main>
+  <!-- Upload Section -->
+  <div class="upload-section">
+    <div class="upload-zone" id="drop-zone">
+      <input type="file" id="file-input" multiple accept="image/*">
+      <span class="upload-icon">📸</span>
+      <h2>Drop your pics here!</h2>
+      <p>or click to browse — up to 15 photos ✨</p>
+    </div>
+    <p class="photo-count" id="photo-count-text" style="display:none">
+      <span id="photo-count-num">0</span> / 15 photos added 🌸
+    </p>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls" id="controls" style="display:none">
+    <!-- Filters -->
+    <div class="controls-group">
+      <span class="ctrl-label">✨ Filter:</span>
+      <button class="filter-btn active" data-filter="none" onclick="setFilter('none',this)">None</button>
+      <button class="filter-btn" data-filter="vintage" onclick="setFilter('vintage',this)">🎞 Vintage</button>
+      <button class="filter-btn" data-filter="dreamy" onclick="setFilter('dreamy',this)">🌙 Dreamy</button>
+      <button class="filter-btn" data-filter="lomo" onclick="setFilter('lomo',this)">🎨 Lomo</button>
+      <button class="filter-btn" data-filter="faded" onclick="setFilter('faded',this)">🤍 Faded</button>
+      <button class="filter-btn" data-filter="mono" onclick="setFilter('mono',this)">🖤 Mono</button>
+      <button class="filter-btn" data-filter="warm" onclick="setFilter('warm',this)">🍑 Warm</button>
+      <button class="filter-btn" data-filter="cool" onclick="setFilter('cool',this)">🩵 Cool</button>
+    </div>
+
+    <!-- Layout -->
+    <div class="controls-group">
+      <span class="ctrl-label">📐 Layout:</span>
+      <button class="layout-btn active" title="Scrapbook" onclick="setLayout('scrapbook',this)">🗂</button>
+      <button class="layout-btn" title="Masonry" onclick="setLayout('masonry',this)">🧱</button>
+      <button class="layout-btn" title="Film" onclick="setLayout('film',this)">🎞</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="controls-group">
+      <button class="filter-btn" onclick="toggleStickers()" id="sticker-toggle-btn">🎀 Stickers</button>
+      <button class="filter-btn" onclick="toggleTextPanel()" id="text-toggle-btn">✍️ Add Text</button>
+      <button class="dl-btn" id="dl-btn" onclick="downloadAlbum()">💾 Save Album</button>
+    </div>
+  </div>
+
+  <!-- Sticker Picker -->
+  <div class="sticker-picker" id="sticker-picker">
+    <h3>🎀 Pick a sticker, then click a photo!</h3>
+    <div class="sticker-grid" id="sticker-grid"></div>
+    <p class="sticker-mode-hint" id="sticker-hint">Click any photo to place selected sticker!</p>
+  </div>
+
+  <!-- Text Panel -->
+  <div class="text-panel" id="text-panel">
+    <h3>✍️ Add text to a photo</h3>
+    <div class="text-panel-row">
+      <input class="text-input-box" id="text-input" placeholder="type something cute..." maxlength="40">
+      <div class="color-pick-row" id="color-picks"></div>
+      <button class="add-text-btn" onclick="activateTextMode()">➕ Click photo to add</button>
+    </div>
+  </div>
+
+  <!-- Album Area -->
+  <div id="album-area">
+    <div class="album-title-area">
+      <input type="text" id="album-title" value="My Precious Memories ✨" maxlength="40">
+      <p class="album-date" id="album-date"></p>
+    </div>
+    <div class="divider">✿ ✿ ✿</div>
+    <div id="album-wrapper">
+      <div id="photo-grid" class="grid-scrapbook"></div>
+      <div class="empty-album" id="empty-state">
+        <p>Add some photos above to start your album! 🌸</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ─── State ───
+let photos = [];
+let currentFilter = 'none';
+let currentLayout = 'scrapbook';
+let selectedSticker = null;
+let textColor = '#C05080';
+let textMode = false;
+
+const STICKERS = ['🌸','🌹','🌷','🌺','🌻','🌈','⭐','✨','💫','🎀','🎁','🎊','🎉','💝','💖','💗','💓','🦋','🐝','🍀','🍓','🍒','🍑','🍰','🧁','☕','🎞️','📷','🎶','🎵','📌','🪄','🌙','☀️','🌟','💌','🪷','🌼','🌿','🍃'];
+const TEXT_COLORS = ['#C05080','#7050A0','#206090','#40A060','#C07020','#FFFFFF','#3D2B1F','#FF5090','#50A0FF'];
+const TAPES = ['tape-pink','tape-yellow','tape-mint','tape-lavender','tape-peach'];
+const TILTS = ['tilt-l','tilt-r','tilt-ll','tilt-rr','tilt-n','tilt-l','tilt-r',''];
+const BG_EMOJIS = ['🌸','✨','🎀','⭐','🌷','💝','🌈','🎞️','🌺','🍀'];
+
+// ─── Init ───
+function init() {
+  generateBgDoodles();
+  buildStickerGrid();
+  buildColorPicks();
+  document.getElementById('album-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  setupDropZone();
+}
+
+function generateBgDoodles() {
+  const bg = document.getElementById('bg-doodles');
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span');
+    s.textContent = BG_EMOJIS[i % BG_EMOJIS.length];
+    s.style.left = Math.random() * 96 + '%';
+    s.style.top = Math.random() * 96 + '%';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    s.style.animationDuration = (4 + Math.random() * 4) + 's';
+    bg.appendChild(s);
+  }
+}
+
+function buildStickerGrid() {
+  const grid = document.getElementById('sticker-grid');
+  STICKERS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'sticker-pick';
+    btn.textContent = s;
+    btn.title = 'Place ' + s;
+    btn.onclick = () => selectSticker(s, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function buildColorPicks() {
+  const row = document.getElementById('color-picks');
+  TEXT_COLORS.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'color-dot' + (c === textColor ? ' selected' : '');
+    d.style.background = c;
+    d.style.border = c === '#FFFFFF' ? '3px solid #ccc' : '3px solid transparent';
+    d.title = c;
+    d.onclick = () => {
+      textColor = c;
+      document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+    };
+    row.appendChild(d);
+  });
+}
+
+// ─── Drop Zone ───
+function setupDropZone() {
+  const zone = document.getElementById('drop-zone');
+  const input = document.getElementById('file-input');
+
+  zone.onclick = () => input.click();
+  input.onchange = e => handleFiles(Array.from(e.target.files));
+
+  zone.ondragover = e => { e.preventDefault(); zone.classList.add('drag-over'); };
+  zone.ondragleave = () => zone.classList.remove('drag-over');
+  zone.ondrop = e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    handleFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+  };
+}
+
+function handleFiles(files) {
+  const remaining = 15 - photos.length;
+  if (remaining <= 0) { showToast("You've reached the 15 photo limit! 🌸"); return; }
+  const toAdd = files.slice(0, remaining);
+  if (files.length > remaining) showToast(`Only added ${remaining} photos (limit: 15) 🌸`);
+
+  toAdd.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      photos.push({ src: e.target.result, caption: '', stickers: [], texts: [] });
+      updateUI();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function updateUI() {
+  const hasPhotos = photos.length > 0;
+  document.getElementById('controls').style.display = hasPhotos ? 'flex' : 'none';
+  document.getElementById('album-area').style.display = hasPhotos ? 'block' : 'none';
+  document.getElementById('photo-count-text').style.display = hasPhotos ? 'block' : 'none';
+  document.getElementById('photo-count-num').textContent = photos.length;
+  document.getElementById('dl-btn').style.display = hasPhotos ? 'inline-block' : 'none';
+  renderGrid();
+}
+
+// ─── Render ───
+function renderGrid() {
+  const grid = document.getElementById('photo-grid');
+  grid.className = 'grid-' + currentLayout;
+  grid.innerHTML = '';
+
+  if (photos.length === 0) {
+    document.getElementById('empty-state').classList.add('visible');
+    return;
+  }
+  document.getElementById('empty-state').classList.remove('visible');
+
+  photos.forEach((photo, i) => {
+    const card = document.createElement('div');
+    const tilt = TAPES[(i + currentLayout.length) % TAPES.length];
+    const tiltCls = currentLayout === 'film' ? '' : TILTS[i % TILTS.length];
+    card.className = 'photo-card f-' + currentFilter + ' ' + tiltCls;
+    card.dataset.index = i;
+
+    // Washi tape
+    const tape = document.createElement('div');
+    tape.className = 'tape ' + TAPES[i % TAPES.length];
+    card.appendChild(tape);
+
+    // Image
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'photo-img-wrap';
+    const img = document.createElement('img');
+    img.src = photo.src;
+    img.alt = photo.caption || 'Photo ' + (i+1);
+    img.draggable = false;
+    imgWrap.appendChild(img);
+
+    // Stickers on photo
+    photo.stickers.forEach((st, si) => {
+      const sel = document.createElement('span');
+      sel.className = 'sticker';
+      sel.textContent = st.emoji;
+      sel.style.left = st.x + '%';
+      sel.style.top = st.y + '%';
+      sel.style.transform = 'rotate(' + (st.rot||0) + 'deg)';
+      sel.title = 'Double-click to remove';
+      sel.ondblclick = () => { photo.stickers.splice(si,1); renderGrid(); };
+      makeDraggableInCard(sel, imgWrap, (x,y) => { st.x = x; st.y = y; });
+      imgWrap.appendChild(sel);
+    });
+
+    // Text overlays on photo
+    photo.texts.forEach((tx, ti) => {
+      const el = document.createElement('span');
+      el.className = 'photo-text';
+      el.textContent = tx.text;
+      el.style.color = tx.color;
+      el.style.left = tx.x + '%';
+      el.style.top = tx.y + '%';
+      el.style.fontSize = (tx.size || 1.1) + 'rem';
+      el.title = 'Double-click to remove';
+      el.ondblclick = () => { photo.texts.splice(ti,1); renderGrid(); };
+      makeDraggableInCard(el, imgWrap, (x,y) => { tx.x = x; tx.y = y; });
+      imgWrap.appendChild(el);
+    });
+
+    card.appendChild(imgWrap);
+
+    // Caption
+    const cap = document.createElement('div');
+    cap.className = 'photo-caption';
+    const capIn = document.createElement('input');
+    capIn.type = 'text';
+    capIn.value = photo.caption;
+    capIn.placeholder = getRandomCaption();
+    capIn.maxLength = 30;
+    capIn.oninput = e => { photo.caption = e.target.value; };
+    capIn.onclick = e => e.stopPropagation();
+    cap.appendChild(capIn);
+    card.appendChild(cap);
+
+    // Remove button
+    const rmBtn = document.createElement('button');
+    rmBtn.className = 'remove-btn';
+    rmBtn.textContent = '×';
+    rmBtn.title = 'Remove photo';
+    rmBtn.onclick = e => { e.stopPropagation(); photos.splice(i,1); updateUI(); };
+    card.appendChild(rmBtn);
+
+    // Click to place sticker or text
+    card.onclick = e => {
+      if (e.target === rmBtn) return;
+      if (selectedSticker) {
+        const rect = imgWrap.getBoundingClientRect();
+        const x = Math.max(5, Math.min(85, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(5, Math.min(85, ((e.clientY - rect.top) / rect.height) * 100));
+        photo.stickers.push({ emoji: selectedSticker, x, y, rot: (Math.random()*20-10) });
+        renderGrid();
+        showToast(selectedSticker + ' placed!');
+      } else if (textMode) {
+        const txt = document.getElementById('text-input').value.trim();
+        if (!txt) { showToast('Type something first! ✍️'); return; }
+        const rect = imgWrap.getBoundingClientRect();
+        const x = Math.max(5, Math.min(80, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(5, Math.min(85, ((e.clientY - rect.top) / rect.height) * 100));
+        photo.texts.push({ text: txt, color: textColor, x, y, size: 1.2 });
+        renderGrid();
+        showToast('Text added! 📝');
+      }
+    };
+
+    grid.appendChild(card);
+  });
+}
+
+function makeDraggableInCard(el, parent, onMove) {
+  let dragging = false, ox, oy;
+  el.onmousedown = e => {
+    e.stopPropagation();
+    dragging = true;
+    const r = parent.getBoundingClientRect();
+    ox = e.clientX - (parseFloat(el.style.left)/100 * r.width);
+    oy = e.clientY - (parseFloat(el.style.top)/100 * r.height);
+  };
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const r = parent.getBoundingClientRect();
+    const x = Math.max(0, Math.min(90, (e.clientX - ox) / r.width * 100));
+    const y = Math.max(0, Math.min(90, (e.clientY - oy) / r.height * 100));
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+    onMove(x, y);
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+}
+
+// ─── Filters ───
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+// ─── Layout ───
+function setLayout(l, btn) {
+  currentLayout = l;
+  document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+// ─── Stickers ───
+function toggleStickers() {
+  const picker = document.getElementById('sticker-picker');
+  picker.classList.toggle('open');
+  if (!picker.classList.contains('open')) {
+    selectedSticker = null;
+    document.querySelectorAll('.sticker-pick').forEach(b => b.classList.remove('selected'));
+    document.getElementById('sticker-hint').classList.remove('visible');
+  }
+}
+
+function selectSticker(emoji, btn) {
+  selectedSticker = selectedSticker === emoji ? null : emoji;
+  textMode = false;
+  document.querySelectorAll('.sticker-pick').forEach(b => b.classList.remove('selected'));
+  if (selectedSticker) {
+    btn.classList.add('selected');
+    document.getElementById('sticker-hint').classList.add('visible');
+    showToast('Click a photo to place ' + emoji);
+  } else {
+    document.getElementById('sticker-hint').classList.remove('visible');
+  }
+}
+
+// ─── Text mode ───
+function toggleTextPanel() {
+  const p = document.getElementById('text-panel');
+  p.classList.toggle('open');
+  if (!p.classList.contains('open')) { textMode = false; }
+}
+
+function activateTextMode() {
+  const txt = document.getElementById('text-input').value.trim();
+  if (!txt) { showToast('Type something first! ✍️'); return; }
+  textMode = true;
+  selectedSticker = null;
+  document.querySelectorAll('.sticker-pick').forEach(b => b.classList.remove('selected'));
+  showToast('Now click a photo to add: "' + txt + '"');
+}
+
+// ─── Download ───
+function downloadAlbum() {
+  // Hide any visible toast first, then print after a short delay so it's gone
+  const t = document.getElementById('toast');
+  t.classList.remove('show');
+  clearTimeout(window._toastTimer);
+  setTimeout(() => window.print(), 200);
+}
+
+// ─── Toast ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── Fun caption placeholders ───
+const CAPTIONS = ['add a caption ✨','what a memory 🌸','pure joy 💝','golden hour 🌅','besties 💕','forever ⭐','love this 🥰','so cute 🎀','magical 🪄','my fave 🌈'];
+function getRandomCaption() { return CAPTIONS[Math.floor(Math.random() * CAPTIONS.length)]; }
+
+init();
+</script>
+</body>
+</html>
