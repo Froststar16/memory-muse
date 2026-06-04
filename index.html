@@ -202,6 +202,7 @@
     display: none;
   }
   .dl-btn:hover { transform: translateY(-2px); }
+  .dl-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
 
   /* ─── Album Grid ─── */
   #album-area { display: none; }
@@ -544,6 +545,7 @@
     .photo-caption input { display: block !important; }
   }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
 
@@ -935,11 +937,88 @@ function activateTextMode() {
 
 // ─── Download ───
 function downloadAlbum() {
-  // Hide any visible toast first, then print after a short delay so it's gone
-  const t = document.getElementById('toast');
-  t.classList.remove('show');
-  clearTimeout(window._toastTimer);
-  setTimeout(() => window.print(), 200);
+  const btn = document.getElementById('dl-btn');
+  const wrapper = document.getElementById('album-wrapper');
+
+  // iOS Safari / mobile: use html2canvas to capture as image
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  if (isMobile) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Capturing...';
+    showToast('Creating your album image... 🌸');
+
+    // Temporarily remove tilts for cleaner capture
+    const cards = wrapper.querySelectorAll('.photo-card');
+    const savedTransforms = [];
+    cards.forEach(c => {
+      savedTransforms.push(c.style.transform);
+      c.style.transform = 'none';
+    });
+
+    html2canvas(wrapper, {
+      useCORS: true,
+      allowTaint: true,
+      scale: 2,
+      backgroundColor: '#FFF9F0',
+      logging: false,
+      imageTimeout: 0,
+      onclone: (doc) => {
+        // Make caption inputs render as text in clone
+        doc.querySelectorAll('.photo-caption input').forEach(inp => {
+          const span = doc.createElement('span');
+          span.textContent = inp.value || inp.placeholder;
+          span.style.cssText = inp.style.cssText;
+          span.style.fontFamily = "'Caveat', cursive";
+          span.style.fontSize = '0.95rem';
+          span.style.fontWeight = '600';
+          span.style.color = '#5C3D2E';
+          span.style.display = 'block';
+          span.style.textAlign = 'center';
+          inp.parentNode.replaceChild(span, inp);
+        });
+        // Make album title input render as text
+        const titleInp = doc.getElementById('album-title');
+        if (titleInp) {
+          const span = doc.createElement('span');
+          span.textContent = titleInp.value;
+          span.style.fontFamily = "'Pacifico', cursive";
+          span.style.fontSize = '2rem';
+          span.style.color = '#C05080';
+          titleInp.parentNode.replaceChild(span, titleInp);
+        }
+      }
+    }).then(canvas => {
+      // Restore transforms
+      cards.forEach((c, i) => { c.style.transform = savedTransforms[i]; });
+      btn.disabled = false;
+      btn.textContent = '💾 Save Album';
+
+      // On iOS, open image in new tab so user can long-press to save
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'memory-muse-album.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast('Album saved! Check your downloads 💾');
+      }, 'image/png');
+    }).catch(err => {
+      console.error(err);
+      cards.forEach((c, i) => { c.style.transform = savedTransforms[i]; });
+      btn.disabled = false;
+      btn.textContent = '💾 Save Album';
+      showToast('Tap & hold the album to save 🌸');
+    });
+
+  } else {
+    // Desktop: use print as before
+    const t = document.getElementById('toast');
+    t.classList.remove('show');
+    clearTimeout(window._toastTimer);
+    setTimeout(() => window.print(), 200);
+  }
 }
 
 // ─── Toast ───
